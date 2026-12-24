@@ -117,19 +117,6 @@ fun CompressPdfScreen(
 }
 
 @Composable
-fun CompressImageScreen(
-    onNavigateBack: () -> Unit,
-    onProcess: (String) -> Unit,
-) {
-    GenericToolScreen(
-        title = "Compress Image",
-        description = "Reduce image size while retaining maximum quality.",
-        onNavigateBack = onNavigateBack,
-        onProcess = onProcess,
-    )
-}
-
-@Composable
 fun RemoveBgScreen(
     onNavigateBack: () -> Unit,
     onProcess: (String) -> Unit,

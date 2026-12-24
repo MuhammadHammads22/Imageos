@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.imageos.core.util.Resource
 import com.example.imageos.domain.usecase.GetImagesUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import javax.inject.Inject
 
-class ImageViewModel(
+@HiltViewModel
+class ImageViewModel @Inject constructor(
     private val getImagesUseCase: GetImagesUseCase,
 ) : ViewModel() {
 

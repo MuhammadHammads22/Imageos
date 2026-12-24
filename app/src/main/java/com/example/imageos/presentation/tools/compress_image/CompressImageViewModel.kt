@@ -1,20 +1,27 @@
 package com.example.imageos.presentation.tools.compress_image
-import androidx.lifecycle.ViewModel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.imageos.domain.compress_image.ImageCompressor
 import com.example.imageos.presentation.common.model.OutputFile
 import com.example.imageos.presentation.common.model.ProcessingState
 import com.example.imageos.presentation.common.model.UiEvent
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class CompressImageViewModel : ViewModel() {
+@HiltViewModel
+class CompressImageViewModel @Inject constructor(
+    application: Application,
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(CompressImageUiState())
     val uiState: StateFlow<CompressImageUiState> = _uiState.asStateFlow()
@@ -71,36 +78,58 @@ class CompressImageViewModel : ViewModel() {
     }
 
     private fun startCompression() {
-        if (_uiState.value.images.isEmpty()) return
+        val imagesToCompress = _uiState.value.images
+        if (imagesToCompress.isEmpty()) return
 
         processingJob = viewModelScope.launch {
-            val total = _uiState.value.images.size
-            for (i in 1..total) {
+            val total = imagesToCompress.size
+            val outputs = mutableListOf<OutputFile>()
+            val context = getApplication<Application>().applicationContext
+
+            for ((index, img) in imagesToCompress.withIndex()) {
+                val currentItem = index + 1
                 _uiState.update {
                     it.copy(
                         processing = ProcessingState.Running(
-                            progress = i.toFloat() / total,
-                            currentItem = i,
+                            progress = index.toFloat() / total,
+                            currentItem = currentItem,
                             totalItems = total,
                         ),
                     )
                 }
-                delay(800) // Simulated compression work
+
+                try {
+                    val outputFile = ImageCompressor.compressAndSave(
+                        context = context,
+                        image = img,
+                        quality = _uiState.value.quality,
+                        format = _uiState.value.outputFormat,
+                    )
+                    outputs.add(outputFile)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+
+                _uiState.update {
+                    it.copy(
+                        processing = ProcessingState.Running(
+                            progress = currentItem.toFloat() / total,
+                            currentItem = currentItem,
+                            totalItems = total,
+                        ),
+                    )
+                }
             }
 
-            val mockOutputs = _uiState.value.images.map { img ->
-                OutputFile(
-                    uri = img.uri,
-                    name = "compressed_${img.name}",
-                    sizeBytes = (_uiState.value.estimatedSizeBytes ?: img.sizeBytes),
-                    mime = "image/${_uiState.value.outputFormat.name.lowercase()}",
-                )
+            if (outputs.isNotEmpty()) {
+                _uiState.update {
+                    it.copy(processing = ProcessingState.Success(outputs))
+                }
+                _events.send(UiEvent.NavigateToResult("Compress Image"))
+            } else {
+                _uiState.update { it.copy(processing = ProcessingState.Idle) }
+                _events.send(UiEvent.ShowSnackbar("Failed to compress images"))
             }
-
-            _uiState.update {
-                it.copy(processing = ProcessingState.Success(mockOutputs))
-            }
-            _events.send(UiEvent.NavigateToResult("Compress Image"))
         }
     }
 

@@ -1,6 +1,11 @@
 package com.example.imageos.presentation.tools.compress_image
 
+import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,8 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.imageos.presentation.common.components.FilePickerCard
 import com.example.imageos.presentation.common.components.OptionChips
 import com.example.imageos.presentation.common.components.ProcessingSheet
@@ -42,10 +48,20 @@ import kotlinx.coroutines.flow.collectLatest
 fun CompressImageScreen(
     onNavigateBack: () -> Unit,
     onNavigateToResult: (String) -> Unit,
-    viewModel: CompressImageViewModel = viewModel(),
+    viewModel: CompressImageViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            val pickedImages = uris.map { uri -> getPickedImageFromUri(context, uri) }
+            viewModel.onAction(CompressImageAction.AddImages(pickedImages))
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
@@ -60,6 +76,11 @@ fun CompressImageScreen(
     CompressImageContent(
         state = state,
         onAction = viewModel::onAction,
+        onSelectImagesClick = {
+            photoPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        },
         onNavigateBack = onNavigateBack,
         snackbarHostState = snackbarHostState,
     )
@@ -69,6 +90,7 @@ fun CompressImageScreen(
 fun CompressImageContent(
     state: CompressImageUiState,
     onAction: (CompressImageAction) -> Unit,
+    onSelectImagesClick: () -> Unit,
     onNavigateBack: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -89,18 +111,9 @@ fun CompressImageContent(
 
             FilePickerCard(
                 title = "Select Images",
-                subtitle = "Choose one or more images to compress",
+                subtitle = "Choose one or more images from gallery",
                 icon = Icons.Default.Image,
-                onClick = {
-                    // Add sample image for demonstration
-                    val sample = PickedImage(
-                        id = System.currentTimeMillis().toString(),
-                        uri = Uri.EMPTY,
-                        name = "sample_photo_${state.images.size + 1}.jpg",
-                        sizeBytes = 2_500_000L,
-                    )
-                    onAction(CompressImageAction.AddImages(listOf(sample)))
-                },
+                onClick = onSelectImagesClick,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -176,4 +189,40 @@ fun CompressImageContent(
             }
         }
     }
+}
+
+private fun getPickedImageFromUri(context: Context, uri: Uri): PickedImage {
+    var name = "image_${System.currentTimeMillis()}.jpg"
+    var size = 0L
+
+    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+        if (cursor.moveToFirst()) {
+            if (nameIndex != -1) {
+                val displayName = cursor.getString(nameIndex)
+                if (!displayName.isNullOrEmpty()) {
+                    name = displayName
+                }
+            }
+            if (sizeIndex != -1) {
+                size = cursor.getLong(sizeIndex)
+            }
+        }
+    }
+
+    if (size == 0L) {
+        try {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                size = stream.available().toLong()
+            }
+        } catch (_: Exception) {}
+    }
+
+    return PickedImage(
+        id = uri.toString() + "_" + System.currentTimeMillis(),
+        uri = uri,
+        name = name,
+        sizeBytes = size,
+    )
 }
