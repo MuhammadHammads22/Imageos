@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-color monochrome adaptive icon layer (Android 13+ themed icons) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M35,31 L73,31 C76.3,31 79,33.7 79,37 L79,73 C79,76.3 76.3,79 73,79 L35,79 C31.7,79 29,76.3 29,73 L29,37 C29,33.7 31.7,31 35,31 Z M37,37 C35.9,37 35,37.9 35,39 L35,69 C35,70.1 35.9,71 37,71 L71,71 C72.1,71 73,70.1 73,69 L73,39 C73,37.9 72.1,37 71,37 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M62,46m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M37,69 L48.5,53 L58,64 L64.5,57 L71,69 Z" />
+</vector>

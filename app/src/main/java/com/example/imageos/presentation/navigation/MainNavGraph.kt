@@ -8,17 +8,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.imageos.presentation.files.RecentFilesScreen
+import com.example.imageos.presentation.incoming.IncomingFileScreen
 import com.example.imageos.presentation.settings.AboutPrivacyScreen
 import com.example.imageos.presentation.settings.PremiumScreen
 import com.example.imageos.presentation.settings.SettingsHomeScreen
 import com.example.imageos.presentation.tools.CompressPdfScreen
-import com.example.imageos.presentation.tools.ExtractAudioScreen
-import com.example.imageos.presentation.tools.ImagesToPdfScreen
-import com.example.imageos.presentation.tools.PdfToImagesScreen
 import com.example.imageos.presentation.tools.RemoveBgScreen
 import com.example.imageos.presentation.tools.ResultScreen
 import com.example.imageos.presentation.tools.ToolsHomeScreen
 import com.example.imageos.presentation.tools.compress_image.CompressImageScreen
+import com.example.imageos.presentation.tools.extract_audio.ExtractAudioScreen
+import com.example.imageos.presentation.tools.images_to_pdf.ImagesToPdfScreen
+import com.example.imageos.presentation.tools.pdf_editor.PdfEditorScreen
+import com.example.imageos.presentation.tools.pdf_to_images.PdfToImagesScreen
 import com.example.imageos.presentation.videos.VideoLibraryScreen
 import com.example.imageos.presentation.videos.VideoPlayerScreen
 
@@ -44,17 +46,26 @@ fun MainNavGraph(
         composable(Screen.ImagesToPdf.route) {
             ImagesToPdfScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onProcess = { tool ->
-                    navController.navigate(Screen.Result.createRoute(tool))
-                },
             )
         }
         composable(Screen.PdfToImages.route) {
             PdfToImagesScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onProcess = { tool ->
-                    navController.navigate(Screen.Result.createRoute(tool))
-                },
+            )
+        }
+        composable(Screen.PdfEditor.route) {
+            PdfEditorScreen(
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+        composable(Screen.IncomingFile.route) {
+            IncomingFileScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenCompressImage = { navController.navigate(Screen.CompressImage.route) },
+                onOpenImagesToPdf = { navController.navigate(Screen.ImagesToPdf.route) },
+                onOpenPdfToImages = { navController.navigate(Screen.PdfToImages.route) },
+                onOpenPdfEditor = { navController.navigate(Screen.PdfEditor.route) },
+                onOpenExtractAudio = { navController.navigate(Screen.ExtractAudio.route) },
             )
         }
         composable(Screen.CompressPdf.route) {
@@ -84,9 +95,6 @@ fun MainNavGraph(
         composable(Screen.ExtractAudio.route) {
             ExtractAudioScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onProcess = { tool ->
-                    navController.navigate(Screen.Result.createRoute(tool))
-                },
             )
         }
         composable(

@@ -7,23 +7,39 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.imageos.core.share.SharedFileHandoff
 
 @Composable
 fun MainScreen(
     onLogout: () -> Unit,
+    sharedFileHandoff: SharedFileHandoff? = null,
     navController: NavHostController = rememberNavController(),
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    // Hide bottom bar when on VideoPlayer screen
-    val shouldShowBottomBar = currentRoute != Screen.VideoPlayer.route
+    val pendingShareTrigger = sharedFileHandoff?.pendingNavTrigger?.collectAsState()?.value
+
+    LaunchedEffect(pendingShareTrigger) {
+        if (pendingShareTrigger != null) {
+            navController.navigate(Screen.IncomingFile.route) {
+                launchSingleTop = true
+            }
+            sharedFileHandoff.markNavTriggerConsumed(pendingShareTrigger)
+        }
+    }
+
+    // Hide bottom bar on full-focus screens
+    val shouldShowBottomBar = currentRoute != Screen.VideoPlayer.route &&
+        currentRoute != Screen.IncomingFile.route
 
     Scaffold(
         bottomBar = {

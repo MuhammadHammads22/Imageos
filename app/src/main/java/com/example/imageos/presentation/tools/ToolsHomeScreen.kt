@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureInPicture
 import androidx.compose.material3.Card
@@ -50,8 +52,10 @@ fun ToolsHomeScreen(
     onNavigateToTool: (String) -> Unit,
 ) {
     val tools = listOf(
+        ToolItem("Open & Preview", "View or edit PDF, image, text & files", Icons.Default.FolderOpen, "incoming_file"),
         ToolItem("Images to PDF", "Convert images into PDF document", Icons.Default.Description, "images_to_pdf"),
-        ToolItem("PDF to Images", "Extract images from PDF file", Icons.Default.Image, "pdf_to_images"),
+        ToolItem("PDF to Images", "Extract pages as JPG or PNG", Icons.Default.Image, "pdf_to_images"),
+        ToolItem("Edit PDF", "Merge, split, annotate, draw & sign", Icons.Default.EditNote, "pdf_editor"),
         ToolItem("Compress PDF", "Reduce PDF file size", Icons.Default.Compress, "compress_pdf"),
         ToolItem("Compress Image", "Reduce image file size", Icons.Default.PictureInPicture, "compress_image"),
         ToolItem("Remove BG", "Remove background from image", Icons.Default.Crop, "remove_bg"),

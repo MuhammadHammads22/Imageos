@@ -78,32 +78,6 @@ fun GenericToolScreen(
 }
 
 @Composable
-fun ImagesToPdfScreen(
-    onNavigateBack: () -> Unit,
-    onProcess: (String) -> Unit,
-) {
-    GenericToolScreen(
-        title = "Images to PDF",
-        description = "Select images to convert into a single PDF document.",
-        onNavigateBack = onNavigateBack,
-        onProcess = onProcess,
-    )
-}
-
-@Composable
-fun PdfToImagesScreen(
-    onNavigateBack: () -> Unit,
-    onProcess: (String) -> Unit,
-) {
-    GenericToolScreen(
-        title = "PDF to Images",
-        description = "Select a PDF file to extract images from each page.",
-        onNavigateBack = onNavigateBack,
-        onProcess = onProcess,
-    )
-}
-
-@Composable
 fun CompressPdfScreen(
     onNavigateBack: () -> Unit,
     onProcess: (String) -> Unit,
@@ -124,19 +98,6 @@ fun RemoveBgScreen(
     GenericToolScreen(
         title = "Remove BG",
         description = "Automatically remove background from your images.",
-        onNavigateBack = onNavigateBack,
-        onProcess = onProcess,
-    )
-}
-
-@Composable
-fun ExtractAudioScreen(
-    onNavigateBack: () -> Unit,
-    onProcess: (String) -> Unit,
-) {
-    GenericToolScreen(
-        title = "Extract Audio",
-        description = "Extract high-quality audio files from video clips.",
         onNavigateBack = onNavigateBack,
         onProcess = onProcess,
     )

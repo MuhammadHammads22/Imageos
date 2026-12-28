@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_inbox" path="shared_inbox/" />
+    <cache-path name="compressed_previews" path="compressed_previews/" />
+    <cache-path name="audio_previews" path="audio_previews/" />
+    <cache-path name="pdf_previews" path="pdf_previews/" />
+    <cache-path name="pdf_sources" path="pdf_sources/" />
+</paths>

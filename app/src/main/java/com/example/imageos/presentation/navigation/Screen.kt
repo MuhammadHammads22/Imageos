@@ -8,14 +8,19 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class Screen(val route: String) {
-    // Auth Routes
-    data object Login : Screen("login")
-    data object Register : Screen("register")
+    // Auth Routes (commented out — replaced by Onboarding flow)
+    // data object Login : Screen("login")
+    // data object Register : Screen("register")
+
+    // Onboarding Route
+    data object Onboarding : Screen("onboarding")
 
     // Tools Tab Stack
     data object ToolsHome : Screen("tools_home")
     data object ImagesToPdf : Screen("images_to_pdf")
     data object PdfToImages : Screen("pdf_to_images")
+    data object PdfEditor : Screen("pdf_editor")
+    data object IncomingFile : Screen("incoming_file")
     data object CompressPdf : Screen("compress_pdf")
     data object CompressImage : Screen("compress_image")
     data object RemoveBg : Screen("remove_bg")

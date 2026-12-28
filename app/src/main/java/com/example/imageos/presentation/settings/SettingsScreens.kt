@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
+// import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,10 +66,19 @@ fun SettingsHomeScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
             SettingsItemCard(
+                title = "View Onboarding",
+                icon = Icons.Default.PlayCircleOutline,
+                onClick = onLogout,
+            )
+            /*
+            // Log Out disabled while Login flow is commented out
+            Spacer(modifier = Modifier.height(12.dp))
+            SettingsItemCard(
                 title = "Log Out",
                 icon = Icons.AutoMirrored.Filled.ExitToApp,
                 onClick = onLogout,
             )
+            */
         }
     }
 }
